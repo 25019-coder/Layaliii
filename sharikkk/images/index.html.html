@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>layali</title>
+<style>
+body {margin:0;font-family:Arial,sans-serif;background:#fff;color:#333;}
+header{background:#f5c6d6;padding:20px;text-align:center;}
+header h1{margin:0;font-size:32px;}
+header p{margin:5px 0 0 0;font-size:18px;}
+nav{background:#fff;border-bottom:1px solid #ddd;padding:10px;text-align:center;}
+nav a{margin:0 15px;text-decoration:none;color:#333;font-weight:bold;cursor:pointer;}
+section{padding:20px;display:none;}
+section.active{display:block;}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;}
+.product{border:1px solid #eee;padding:15px;text-align:center;border-radius:8px;transition:transform 0.2s;}
+.product:hover{transform:scale(1.03);}
+.product img{width:100%;height:280px;object-fit:cover;border-radius:5px;}
+button{background:#25D366;color:white;border:none;padding:10px 15px;cursor:pointer;margin-top:10px;font-size:16px;border-radius:5px;}
+button:hover{background:#1ebe5b;}
+footer{text-align:center;padding:20px;background:#f5f5f5;font-size:14px;}
+.cart-item{border-bottom:1px solid #eee;padding:10px 0;display:flex;justify-content:space-between;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Layali</h1>
+<p>Stylish • Elegant • Affordable</p>
+</header>
+
+<nav>
+<a onclick="showSection('home')">Home</a>
+<a onclick="showSection('dresses')">Dresses</a>
+<a onclick="showSection('accessories')">Accessories</a>
+<a onclick="showSection('cart')">Cart (<span id="cart-count">0</span>)</a>
+</nav>
+
+<section id="home" class="active">
+<h2>Welcome to layali</h2>
+<p>Check out our best-selling dresses and accessories!</p>
+</section>
+
+<section id="dresses">
+<h2>Dresses</h2>
+<div class="products" id="dresses-products"></div>
+</section>
+
+<section id="accessories">
+<h2>Accessories</h2>
+<div class="products" id="accessories-products"></div>
+</section>
+
+<section id="cart">
+<h2>Your Cart</h2>
+<div id="cart-items"></div>
+</section>
+
+<footer>
+<p>Contact us on WhatsApp: <strong>+919061474961</strong></p>
+</footer>
+
+<script>
+// Navigation
+function showSection(id){
+  document.querySelectorAll('section').forEach(sec=>sec.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Cart Logic
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+function updateCartCount(){document.getElementById('cart-count').innerText = cart.length;}
+function addToCart(name,price){cart.push({name,price});localStorage.setItem('cart',JSON.stringify(cart));updateCartCount();alert(name+' added to cart!');showCart();}
+function showCart(){
+  const container=document.getElementById('cart-items');
+  if(!container) return;
+  if(cart.length===0){container.innerHTML='<p>Your cart is empty.</p>';return;}
+  let total=0;
+  container.innerHTML='';
+  cart.forEach((item,index)=>{
+    total+=item.price;
+    const div=document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`<span>${item.name} - ₹${item.price}</span> <button onclick="removeItem(${index})">Remove</button>`;
+    container.appendChild(div);
+  });
+  const totalDiv=document.createElement('div');
+  totalDiv.className='cart-item';
+  totalDiv.innerHTML=`<strong>Total: ₹${total}</strong>`;
+  container.appendChild(totalDiv);
+
+  const orderBtn=document.createElement('button');
+  orderBtn.innerText='Order on WhatsApp';
+  orderBtn.style.marginTop='20px';
+  orderBtn.onclick=()=>{
+    let msg='Hi, I want to order the following items:%0A';
+    cart.forEach(item=>{msg+=item.name+' - ₹'+item.price+'%0A';});
+    window.open('https://wa.me/919061474961?text='+msg);
+  }
+  container.appendChild(orderBtn);
+}
+function removeItem(index){cart.splice(index,1);localStorage.setItem('cart',JSON.stringify(cart));showCart();updateCartCount();}
+updateCartCount();
+showCart();
+
+// Product Data (you can add/remove products here)
+const dresses=[
+  {name:'Elegant Dress',img:'images/dresses/dress1.jpg',price:199},
+  {name:'Casual Dress',img:'images/dresses/dress2.jpg',price:299},
+  {name:'Floral Dress',img:'images/dresses/dress3.jpg',price:149},
+  {name:'Summer Dress',img:'images/dresses/dress4.jpg',price:149},
+  {name:'Maxi Dress',img:'images/dresses/dress5.jpg',price:169},
+  {name:'Evening Dress',img:'images/dresses/dress6.jpg',price:189}
+];
+
+const accessories=[
+  {name:'Fashion Handbag',img:'images/accessories/bag1.jpg',price:329},
+  {name:'Clutch Bag',img:'images/accessories/bag2.jpg',price:329},
+  {name:'Jewelry Set',img:'images/accessories/bag3.jpg',price:519},
+  {name:'Silk Scarf',img:'images/accessories/bag4.jpg',price:359},
+  {name:'Sunglasses',img:'images/accessories/bag5.jpg',price:459},
+  {name:'Stylish Hat',img:'images/accessories/bag6.jpg',price:399}
+];
+
+// Function to generate products dynamically
+function loadProducts(products, containerId){
+  const container=document.getElementById(containerId);
+  products.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='product';
+    div.innerHTML=`<img src="${p.img}" alt="${p.name}">
+                     <h3>${p.name}</h3>
+                     <p>₹${p.price}</p>
+                     <button onclick="addToCart('${p.name}',${p.price})">Add to Cart</button>`;
+    container.appendChild(div);
+  });
+}
+
+loadProducts(dresses,'dresses-products');
+loadProducts(accessories,'accessories-products');
+</script>
+
+</body>
+</html>
